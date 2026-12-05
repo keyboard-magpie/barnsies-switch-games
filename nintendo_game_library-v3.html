@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Nintendo Game Library</title>
+<style>
+  :root {
+    --bg: #f2f2f7;
+    --card: #ffffff;
+    --text: #1c1c1e;
+    --subtext: #636366;
+    --border: #e5e5ea;
+    --accent: #e60012;
+    --pill-bg: #e5e5ea;
+    --pill-text: #1c1c1e;
+    --gs-bg: #d1f7c4;
+    --gs-text: #0f5132;
+    --s2-bg: #ffe5e7;
+    --s2-text: #b3000e;
+    --s1-bg: #e8f0fe;
+    --s1-text: #1a56db;
+    --phys-bg: #fef3c7;
+    --phys-text: #92400e;
+    --virt-bg: #f3e8ff;
+    --virt-text: #6b21a8;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #000000;
+      --card: #1c1c1e;
+      --text: #f2f2f7;
+      --subtext: #98989d;
+      --border: #2c2c2e;
+      --pill-bg: #2c2c2e;
+      --pill-text: #f2f2f7;
+      --gs-bg: #133922;
+      --gs-text: #6ee7b7;
+      --s2-bg: #450a0f;
+      --s2-text: #fca5a5;
+      --s1-bg: #172554;
+      --s1-text: #93c5fd;
+      --phys-bg: #451a03;
+      --phys-text: #fcd34d;
+      --virt-bg: #3b0764;
+      --virt-text: #d8b4fe;
+    }
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    margin: 0;
+    padding: 0 0 40px 0;
+    font-size: 16px;
+    line-height: 1.4;
+  }
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: var(--bg);
+    padding: 16px 16px 12px 16px;
+    border-bottom: 1px solid var(--border);
+  }
+  h1 {
+    font-size: 24px;
+    font-weight: 700;
+    margin: 0 0 6px 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .sub-note {
+    font-size: 13px;
+    color: var(--subtext);
+    margin: 0 0 10px 0;
+  }
+  .count-badge {
+    font-size: 14px;
+    font-weight: 600;
+    background: var(--accent);
+    color: #fff;
+    padding: 3px 10px;
+    border-radius: 999px;
+  }
+  .js-controls {
+    display: none;
+  }
+  .js-enabled .js-controls {
+    display: block;
+  }
+  .js-enabled .sub-note {
+    display: none;
+  }
+  .search-box {
+    width: 100%;
+    padding: 11px 14px;
+    font-size: 16px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--text);
+    outline: none;
+    margin-bottom: 10px;
+  }
+  .filters {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+    scrollbar-width: none;
+  }
+  .filters::-webkit-scrollbar { display: none; }
+  .filter-btn {
+    flex: 0 0 auto;
+    padding: 8px 14px;
+    border-radius: 999px;
+    border: none;
+    background: var(--pill-bg);
+    color: var(--pill-text);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .filter-btn.active {
+    background: var(--accent);
+    color: #fff;
+  }
+  .list {
+    padding: 12px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .section {
+    border-radius: 14px;
+  }
+  .section-header {
+    list-style: none;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 17px;
+    font-weight: 700;
+    padding: 10px 4px;
+    cursor: pointer;
+    user-select: none;
+  }
+  .section-header::-webkit-details-marker { display: none; }
+  .section-header::before {
+    content: "▾ ";
+    font-size: 14px;
+    color: var(--subtext);
+    margin-right: 6px;
+  }
+  details:not([open]) > .section-header::before {
+    content: "▸ ";
+  }
+  .section-count {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--subtext);
+    background: var(--pill-bg);
+    padding: 2px 9px;
+    border-radius: 999px;
+  }
+  .section-body {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 6px;
+  }
+  .card {
+    background: var(--card);
+    border-radius: 14px;
+    padding: 14px 16px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+  }
+  .card-title {
+    font-size: 18px;
+    font-weight: 600;
+    margin: 0 0 8px 0;
+  }
+  .badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 6px;
+  }
+  .badge {
+    font-size: 13px;
+    font-weight: 600;
+    padding: 4px 9px;
+    border-radius: 7px;
+  }
+  .b-phys { background: var(--phys-bg); color: var(--phys-text); }
+  .b-virt { background: var(--virt-bg); color: var(--virt-text); }
+  .b-s1 { background: var(--s1-bg); color: var(--s1-text); }
+  .b-s2 { background: var(--s2-bg); color: var(--s2-text); }
+  .b-gs { background: var(--gs-bg); color: var(--gs-text); }
+  .meta {
+    font-size: 14px;
+    color: var(--subtext);
+    margin-top: 4px;
+  }
+  .empty {
+    text-align: center;
+    padding: 40px 20px;
+    color: var(--subtext);
+    font-size: 16px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Switch Library <span class="count-badge" id="counter">80</span></h1>
+  <p class="sub-note">Tap any section heading to collapse or expand • Open in Safari for live search &amp; filters</p>
+  <div class="js-controls">
+    <input type="search" id="search" class="search-box" placeholder="Search games, carts, or notes..." autocomplete="off">
+    <div class="filters" id="filters">
+      <button class="filter-btn active" data-filter="all">All (80)</button>
+      <button class="filter-btn" data-filter="gs">GameShare (6)</button>
+      <button class="filter-btn" data-filter="s2only">Switch 2 Only (4)</button>
+      <button class="filter-btn" data-filter="physical">Physical (26)</button>
+      <button class="filter-btn" data-filter="virtual">Virtual Cards (54)</button>
+    </div>
+  </div>
+</header>
+
+<div class="list" id="list">
+  <details class="section" id="sec-gs" open>
+    <summary class="section-header">
+      <span>🤝 GameShare Ready</span>
+      <span class="section-count">6</span>
+    </summary>
+    <div class="section-body">
+      <div class="card">
+        <div class="card-title">Star Fox (Switch 2)</div>
+        <div class="badges"><span class="badge b-phys">💳 Physical</span><span class="badge b-s2">Switch 2 Only</span><span class="badge b-gs">🤝 GameShare: Local &amp; Online</span></div>
+        <div class="meta">Switch 2 Case • Native Switch 2</div>
+      </div>
+      <div class="card">
+        <div class="card-title">Donkey Kong Bananza</div>
+        <div class="badges"><span class="badge b-phys">💳 Physical</span><span class="badge b-s2">Switch 2 Only</span><span class="badge b-gs">🤝 GameShare: Local &amp; Online</span></div>
+        <div class="meta">Switch 2 Case • Native Switch 2</div>
+      </div>
+      <div class="card">
+        <div class="card-title">Pokémon Pokopia</div>
+        <div class="badges"><span class="badge b-phys">💳 Physical</span><span class="badge b-s2">Switch 2 Only</span><span class="badge b-gs">🤝 GameShare: Local</span></div>
+        <div class="meta">Switch 2 Game-Key Card • Native Switch 2 • Full game download required</div>
+      </div>
+      <div class="card">
+        <div class="card-title">Pikmin 3 Deluxe</div>
+        <div class="badges"><span class="badge b-phys">💳 Physical</span><span class="badge b-s1">Switch 1 &amp; 2</span><span class="badge b-gs">🤝 GameShare: Local</span></div>
+        <div class="meta">Switch 1 Case • Backwards compatible + Switch 2 update</div>
+      </div>
+      <div class="card">
+        <div class="card-title">Pokémon Pokopia</div>
+        <div class="badges"><span class="badge b-virt">☁️ Virtual</span><span class="badge b-s2">Switch 2 Only</span><span class="badge b-gs">🤝 GameShare: Local</span></div>
+        <div class="meta">Virtual Game Card • Native Switch 2 • Duplicate listing in Virtual Cards</div>
+      </div>
+      <div class="card">
+        <div class="card-title">Super Mario Bros. Wonder</div>
+        <div class="badges"><span class="badge b-virt">☁️ Virtual</span><span class="badge b-s1">Switch 1 &amp; 2</span><span class="badge b-gs">🤝 GameShare: Local</span></div>
+        <div class="meta">Virtual Game Card • Backwards compatible + Switch 2 update</div>
+      </div>
+    </div>
+  </details>
+  <details class="section" id="sec-s2" open>
+    <summary class="section-header">
+      <span>🔴 Switch 2 Exclusive</span>
+      <span class="section-count">1</span>
+    </summary>
+    <div class="section-body">
+      <div class="card">
+        <div class="card-title">FAST Fusion</div>
+        <div class="badges"><span class="badge b-virt">☁️ Virtual</span><span class="badge b-s2">Switch 2 Only</span></div>
+        <div class="meta">Virtual Game Card • Native Switch 2</div>
+      </div>
+    </div>
+  </details>
+  <details class="section" id="sec-phys" open>
+    <summary class="section-header">
+      <span>💳 Physical Games (Switch 1 &amp; 2)</span>
+      <span class="section-count">22</span>
+    </summary>
+    <div class="section-body">
+      <div class="card">
+        <div class="card-title">The LEGO Movie 2 Videogame</div>
+        <div class="badges"><span class="badge b-phys">💳 Physical</span><span class="badge b-s1">Switch 1 &amp; 2</span></div>
+        <div class="meta">Switch 1 Cart (LA-H-AREHA-EUR) • Backwards compatible</div>
+      </div>
+      <div class="card">
+        <div class="card-title">Just Dance 2022</div>
+        <div class="badges"><span class="badge b-phys">💳 Physical</span><span class="badge b-s1">Switch 1 &amp; 2</span></div>
+        <div class="meta">Switch 1 Cart (LA-H-A389A-EUR) • Backwards compatible</div>
+      </div>
+      <div class="card">
+        <div class="card-title">Ultra Street Fighter II: The Final Challengers</div>
+        <div class="badges"><span class="badge b-phys">💳 Physical</span><span class="badge b-s1">Switch 1 &amp; 2</span></div>
+        <div class="meta">Switch 1 Cart (LA-H-BABBD-EUR) • Backwards compatible</div>
+      </div>
+      <div class="card">
+        <div class="card-title">Mario Kart 8 Deluxe</div>
+        <div class="badges"><span class="badge b-phys">💳 Physical</span><span class="badge b-s1">Switch 1 &amp; 2</span></div>
+        <div class="meta">Switch 1 Cart (LA-H-AABPA-EUR) • Backwards compatible + Switch 2 update</div>
+      </div>
+      <div class="card">
+        <div class="card-title">Minecraft (Copy 1)</div>
+        <div class="badges"><span class="badge b-phys">💳 Physical</span><span class="badge b-s1">Switch 1 &amp; 2</span></div>
+        <div class="meta">Switch 1 Case • Backwards compatible • Includes Super Mario Mash-Up</div>
+      </div>
+      <div class="card">
+        <div class="card-title">Minecraft (Copy 2)</div>
+        <div class="badges"><span class="badge b-phys">💳 Physical</span><span class="badge b-s1">Switch 1 &amp; 2</span></div>
+        <div class="meta">Switch 1 Case • Backwards compatible • Includes Super Mario Mash-Up</div>
+      </div>
+      <div class="card">
+        <div class="card-title">New Super Mario Bros. U Deluxe</div>
+        <div class="badges"><span class="badge b-phys">💳 Physical</span><span class="badge b-s1">Switch 1 &amp; 2</span></div>
+        <div class="meta">Switch 1 Case • Backwards compatible</div>
+      </div>
+      <div class="card">
+        <div class="card-title">Mario vs. Donkey Kong</div>
+        <div class="badges"><span class="badge b-phys">💳 Physical</span><span class="badge b-s1">Switch 1 &amp; 2</span></div>
+        <div class="meta">Switch 1 Case • Backwards compatible</div>
+      </div>
+      <div class="card">
+        <div class="card-title">Human: Fall Flat</div>
+        <div class="badges"><span class="badge b-phys">💳 Physical</span><span class="badge b-s1">Switch 1 &amp; 2</span></div>
+        <div class="meta">Switch 1 Case • Backwards compatible • Switch 1 version (no GameShare)</div>
+      </div>
+      <div class="card">
+        <div class="card-title">Splatoon 3</div>
+        <div class="badges"><span class="badge b-phys">💳 Physical</span><span class="badge b-s1">Switch 1 &amp; 2</span></div>
+        <div class="meta">Switch 1 Case • Backwards compatible</div>
+      </div>
+      <div class="card">
+        <div class="card-title">Super Mario 3D All-Stars</div>
+        <div class="badges"><span class="badge b-phys">💳 Physical</span><span class="badge b-s1">Switch 1 &amp; 2</span></div>
+        <div class="meta">Switch 1 Case • Backwards compatible</div>
+      </div>
+      <div class="card">
+        <div class="card-title">Super Mario Maker 2</div>
+        <div class="badges"><span class="badge b-phys">💳 Physical</span><span class="badge b-s1">Switch 1 &amp; 2</span></div>
+        <div class="meta">Switch 1 Case • Backwards compatible</div>
+      </div>
+      <div class="card">
+        <div class="card-title">Sonic X Shadow Generations</div>
+        <div class="badges"><span class="badge b-phys">💳 Physical</span><span class="badge b-s1">Switch 1 &amp; 2</span></div>
+        <div class="meta">Switch 1 Case • Backwards compatible • Day One Edition</div>
+      </div>
+      <div class="card">
+        <div class="card-title">Splatoon 2</div>
+        <div class="badges"><span class="badge b-phys">💳 Physical</span><span class="badge b-s1">Switch 1 &amp; 2</span></div>
+        <div class="meta">Switch 1 Case • Backwards compatible</div>
+      </div>
+      <div class="card">
+        <div class="card-title">Dog Man: Mission Impawsible</div>
+        <div class="badges"><span class="badge b-phys">💳 Physical</span><span class="badge b-s1">Switch 1 &amp; 2</span></div>
+        <div class="meta">Switch 1 Case • Backwards compatible</div>
+      </div>
+      <div class="card">
+        <div class="card-title">Among Us: Crewmate Edition</div>
+        <div class="badges"><span class="badge b-phys">💳 Physical</span><span class="badge b-s1">Switch 1 &amp; 2</span></div>
+        <div class="meta">Switch 1 Case • Backwards compatible</div>
+      </div>
+      <div class="card">
+        <div class="card-title">LEGO Jurassic World</div>
+        <div class="badges"><span class="badge b-phys">💳 Physical</span><span class="badge b-s1">Switch 1 &amp; 2</span></div>
+        <div class="meta">Switch 1 Case • Backwards compatible</div>
+      </div>
+      <div class="card">
+        <div class="card-title">LEGO Harry Potter Collection</div>
+        <div class="badges"><span class="badge b-phys">💳 Physical</span><span class="badge b-s1">Switch 1 &amp; 2</span></div>
+        <div class="meta">Switch 1 Case • Backwards compatible</div>
+      </div>
+      <div class="card">
+        <div class="card-title">LEGO Marvel Super Heroes 2</div>
+        <div class="badges"><span class="badge b-phys">💳 Physical</span><span class="badge b-s1">Switch 1 &amp; 2</span></div>
+        <div class="meta">Switch 1 Case • Backwards compatible</div>
+      </div>
+      <div class="card">
+        <div class="card-title">The Legend of Zelda: Breath of the Wild</div>
+        <div class="badges"><span class="badge b-phys">💳 Physical</span><span class="badge b-s1">Switch 1 &amp; 2</span></div>
+        <div class="meta">Switch 1 Case • Backwards compatible</div>
+      </div>
+      <div class="card">
+        <div class="card-title">Wobbly Life</div>
+        <div class="badges"><span class="badge b-phys">💳 Physical</span><span class="badge b-s1">Switch 1 &amp; 2</span></div>
+        <div class="meta">Switch 1 Case • Backwards compatible • Switch 1 version (no GameShare)</div>
+      </div>
+      <div class="card">
+        <div class="card-title">Paper Mario: The Origami King</div>
+        <div class="badges"><span class="badge b-phys">💳 Physical</span><span class="badge b-s1">Switch 1 &amp; 2</span></div>
+        <div class="meta">Switch 1 Case • Backwards compatible</div>
+      </div>
+    </div>
+  </details>
+  <details class="section" id="sec-virt" open>
+    <summary class="section-header">
+      <span>☁️ Virtual Game Cards (Switch 1 &amp; 2)</span>
+      <span class="section-count">51</span>
+    </summary>
+    <div class="section-body">
+      <div class="card">
+        <div class="card-title">LEGO® MARVEL Super Heroes</div>
+        <div class="badges"><span class="badge b-virt">☁️ Virtual</span><span class="badge b-s1">Switch 1 &amp; 2</span></div>
+        <div class="meta">Virtual Game Card • Backwards compatible</div>
+      </div>
+      <div class="card">
+        <div class="card-title">Pixel Warrior</div>
+        <div class="badges"><span class="badge b-virt">☁️ Virtual</span><span class="badge b-s1">Switch 1 &amp; 2</span></div>
+        <div class="meta">Virtual Game Card • Backwards compatible</div>
+      </div>
+      <div class="card">
+        <div class="card-title">Yoshi&#x27;s Crafted World</div>
+        <div class="badges"><span class="badge b-virt">☁️ Virtual</span><span class="badge b-s1">Switch 1 &amp; 2</span></div>
+        <div class="meta">Virtual Game Card • Backwards compatible</div>
+      </div>
+      <div class="card">
+        <div class="card-title">Pokémon UNITE</div>
+        <div class="badges"><span class="badge b-virt">☁️ Virtual</span><span class="badge b-s1">Switch 1 &amp; 2</span></div>
+        <div class="meta">Virtual Game Card • Backwards compatible</div>
+      </div>
+      <div class="card">
+        <div class="card-title">Kirby Air Riders</div>
+        <div class="badges"><span class="badge b-virt">☁️ Virtual</span><span class="badge b-s1">Switch 1 &amp; 2</span></div>
+        <div class="meta">Virtual Game Card • Backwards compatible</div>
+      </div>
+      <div class="card">
+        <div class="card-title">Super Mario Galaxy + Super Mario Galaxy 2</div>
+        <div class="badges"><span class="badge b-virt">☁️ Virtual</span><span class="badge b-s1">Switch 1 &amp; 2</span></div>
+        <div class="meta">Virtual Game Card • Backwards compatible</div>
+      </div>
+      <div class="card">
+        <div class="card-title">Super Mario 3D World + Bowser&#x27;s Fury</div>
+        <div class="badges"><span class="badge b-virt">☁️ Virtual</span><span class="badge b-s1">Switch 1 &amp; 2</span></div>
+        <div class="meta">Virtual Game Card • Backwards compatible</div>
+      </div>
+      <div class="card">
+        <div class="card-title">Kirby&#x27;s Return to Dream Land Deluxe</div>
+        <div class="badges"><span class="badge b-virt">☁️ Virtual</span><span class="badge b-s1">Switch 1 &amp; 2</span></div>
+        <div class="meta">Virtual Game Card • Backwards compatible</div>
+      </div>
+      <div class="card">
+        <div class="card-title">Luigi&#x27;s Mansion 2 HD</div>
+        <div class="badges"><span class="badge b-virt">☁️ Virtual</span><span class="badge b-s1">Switch 1 &amp; 2</span></div>
+        <div class="meta">Virtual Game Card • Backwards compatible</div>
+      </div>
+      <div class="card">
+        <div class="card-title">Worms Armageddon: Anniversary Edition</div>
+        <div class="badges"><span class="badge b-virt">☁️ Virtual</span><span class="badge b-s1">Switch 1 &amp; 2</span></div>
+        <div class="meta">Virtual Game Card • Backwards compatible</div>
+      </div>
+      <div class="card">
+        <div class="card-title">Mario Kart World (or Mario Kart 8 Deluxe)</div>
+        <div class="badges"><span class="badge b-virt">☁️ Virtual</span><span class="badge b-s1">Switch 1 &amp; 2</span></div>
+        <div class="meta">Virtual Game Card • Verify edition • Verify exact Mario Kart title</div>
+      </div>
+      <div class="card">
+        <div class="card-title">LEGO Star Wars: The Skywalker Saga</div>
+        <div class="badges"><span class="badge b-virt">☁️ Virtual</span><span class="badge b-s1">Switch 1 &amp; 2</span></div>
+        <div class="meta">Virtual Game Card • Backwards compatible</div>
+      </div>
+      <div class="card">
+        <div class="card-title">Animal Crossing: New Horizons</div>
+        <div class="badges"><span class="badge b-virt">☁️ Virtual</span><span class="badge b-s1">Switch 1 &amp; 2</span></div>
+        <div class="meta">Virtual Game Card • Backwards compatible + Switch 2 update</div>
+      </div>
+      <div class="card">
+        <div class="card-title">Mario &amp; Luigi: Brothership</div>
+        <div class="badges"><span class="badge b-virt">☁️ Virtual</span><span class="badge b-s1">Switch 1 &amp; 2</span></div>
+        <div class="meta">Virtual Game Card • Backwards compatible</div>
+      </div>
+      <div class="card">
+        <div class="card-title">Goat Simulator 3</div>
+        <div class="badges"><span class="badge b-virt">☁️ Virtual</span><span class="badge b-s1">Switch 1 &amp; 2</span></div>
+        <div class="meta">Virtual Game Card • Backwards compatible</div>
+      </div>
+      <div class="card">
+        <div class="card-title">Minecraft</div>
+        <div class="badges"><span class="badge b-virt">☁️ Virtual</span><span class="badge b-s1">Switch 1 &amp; 2</span></div>
+        <div class="meta">Virtual Game Card • Backwards compatible</div>
+      </div>
+      <div class="card">
+        <div class="card-title">Princess Peach: Showtime!</div>
+        <div class="badges"><span class="badge b-virt">☁️ Virtual</span><span class="badge b-s1">Switch 1 &amp; 2</span></div>
+        <div class="meta">Virtual Game Card • Backwards compatible</div>
+      </div>
+      <div class="card">
+        <div class="card-title">Super Mario RPG</div>
+        <div class="badges"><span class="badge b-virt">☁️ Virtual</span><span class="badge b-s1">Switch 1 &amp; 2</span></div>
+        <div class="meta">Virtual Game Card • Backwards compatible</div>
+      </div>
+      <div class="card">
+        <div class="card-title">Nickelodeon Kart Racers 3: Slime Speedway</div>
+        <div class="badges"><span class="badge b-virt">☁️ Virtual</span><span class="badge b-s1">Switch 1 &amp; 2</span></div>
+        <div class="meta">Virtual Game Card • Backwards compatible</div>
+      </div>
+      <div class="card">
+        <div class="card-title">Mario + Rabbids Kingdom Battle</div>
+        <div class="badges"><span class="badge b-virt">☁️ Virtual</span><span class="badge b-s1">Switch 1 &amp; 2</span></div>
+        <div class="meta">Virtual Game Card • Backwards compatible</div>
+      </div>
+      <div class="card">
+        <div class="card-title">Ghosty</div>
+        <div class="badges"><span class="badge b-virt">☁️ Virtual</span><span class="badge b-s1">Switch 1 &amp; 2</span></div>
+        <div class="meta">Virtual Game Card • Backwards compatible</div>
+      </div>
+      <div class="card">
+        <div class="card-title">Mario &amp; Sonic at the Olympic Games Tokyo 2020</div>
+        <div class="badges"><span class="badge b-virt">☁️ Virtual</span><span class="badge b-s1">Switch 1 &amp; 2</span></div>
+        <div class="meta">Virtual Game Card • Backwards compatible</div>
+      </div>
+      <div class="card">
+        <div class="card-title">Hoa</div>
+        <div class="badges"><span class="badge b-virt">☁️ Virtual</span><span class="badge b-s1">Switch 1 &amp; 2</span></div>
+        <div class="meta">Virtual Game Card • Backwards compatible</div>
+      </div>
+      <div class="card">
+        <div class="card-title">Pan-Pan</div>
+        <div class="badges"><span class="badge b-virt">☁️ Virtual</span><span class="badge b-s1">Switch 1 &amp; 2</span></div>
+        <div class="meta">Virtual Game Card • Backwards compatible</div>
+      </div>
+      <div class="card">
+        <div class="card-title">Stardew Valley</div>
+        <div class="badges"><span class="badge b-virt">☁️ Virtual</span><span class="badge b-s1">Switch 1 &amp; 2</span></div>
+        <div class="meta">Virtual Game Card • Backwards compatible + Switch 2 update</div>
+      </div>
+      <div class="card">
+        <div class="card-title">Pikuniku</div>
+        <div class="badges"><span class="badge b-virt">☁️ Virtual</span><span class="badge b-s1">Switch 1 &amp; 2</span></div>
+        <div class="meta">Virtual Game Card • Backwards compatible</div>
+      </div>
+      <div class="card">
+        <div class="card-title">Burnout Paradise Remastered</div>
+        <div class="badges"><span class="badge b-virt">☁️ Virtual</span><span class="badge b-s1">Switch 1 &amp; 2</span></div>
+        <div class="meta">Virtual Game Card • Backwards compatible</div>
+      </div>
+      <div class="card">
+        <div class="card-title">Super Smash Bros. Ultimate</div>
+        <div class="badges"><span class="badge b-virt">☁️ Virtual</span><span class="badge b-s1">Switch 1 &amp; 2</span></div>
+        <div class="meta">Virtual Game Card • Backwards compatible</div>
+      </div>
+      <div class="card">
+        <div class="card-title">Sonic Mania</div>
+        <div class="badges"><span class="badge b-virt">☁️ Virtual</span><span class="badge b-s1">Switch 1 &amp; 2</span></div>
+        <div class="meta">Virtual Game Card • Backwards compatible</div>
+      </div>
+      <div class="card">
+        <div class="card-title">PAC-MAN 99</div>
+        <div class="badges"><span class="badge b-virt">☁️ Virtual</span><span class="badge b-s1">Switch 1 &amp; 2</span></div>
+        <div class="meta">Virtual Game Card • Backwards compatible</div>
+      </div>
+      <div class="card">
+        <div class="card-title">Worms W.M.D</div>
+        <div class="badges"><span class="badge b-virt">☁️ Virtual</span><span class="badge b-s1">Switch 1 &amp; 2</span></div>
+        <div class="meta">Virtual Game Card • Backwards compatible</div>
+      </div>
+      <div class="card">
+        <div class="card-title">Tony Hawk&#x27;s Pro Skater 1 + 2</div>
+        <div class="badges"><span class="badge b-virt">☁️ Virtual</span><span class="badge b-s1">Switch 1 &amp; 2</span></div>
+        <div class="meta">Virtual Game Card • Backwards compatible</div>
+      </div>
+      <div class="card">
+        <div class="card-title">Townscaper</div>
+        <div class="badges"><span class="badge b-virt">☁️ Virtual</span><span class="badge b-s1">Switch 1 &amp; 2</span></div>
+        <div class="meta">Virtual Game Card • Backwards compatible</div>
+      </div>
+      <div class="card">
+        <div class="card-title">KORG Gadget for Nintendo Switch</div>
+        <div class="badges"><span class="badge b-virt">☁️ Virtual</span><span class="badge b-s1">Switch 1 &amp; 2</span></div>
+        <div class="meta">Virtual Game Card • Backwards compatible</div>
+      </div>
+      <div class="card">
+        <div class="card-title">Untitled Goose Game</div>
+        <div class="badges"><span class="badge b-virt">☁️ Virtual</span><span class="badge b-s1">Switch 1 &amp; 2</span></div>
+        <div class="meta">Virtual Game Card • Backwards compatible</div>
+      </div>
+      <div class="card">
+        <div class="card-title">Tetris 99</div>
+        <div class="badges"><span class="badge b-virt">☁️ Virtual</span><span class="badge b-s1">Switch 1 &amp; 2</span></div>
+        <div class="meta">Virtual Game Card • Backwards compatible</div>
+      </div>
+      <div class="card">
+        <div class="card-title">Morphies Law: Remorphed</div>
+        <div class="badges"><span class="badge b-virt">☁️ Virtual</span><span class="badge b-s1">Switch 1 &amp; 2</span></div>
+        <div class="meta">Virtual Game Card • Backwards compatible</div>
+      </div>
+      <div class="card">
+        <div class="card-title">DOOM 64</div>
+        <div class="badges"><span class="badge b-virt">☁️ Virtual</span><span class="badge b-s1">Switch 1 &amp; 2</span></div>
+        <div class="meta">Virtual Game Card • Backwards compatible</div>
+      </div>
+      <div class="card">
+        <div class="card-title">DOOM (1993)</div>
+        <div class="badges"><span class="badge b-virt">☁️ Virtual</span><span class="badge b-s1">Switch 1 &amp; 2</span></div>
+        <div class="meta">Virtual Game Card • Backwards compatible</div>
+      </div>
+      <div class="card">
+        <div class="card-title">Safety First!</div>
+        <div class="badges"><span class="badge b-virt">☁️ Virtual</span><span class="badge b-s1">Switch 1 &amp; 2</span></div>
+        <div class="meta">Virtual Game Card • Backwards compatible</div>
+      </div>
+      <div class="card">
+        <div class="card-title">Splatoon 2</div>
+        <div class="badges"><span class="badge b-virt">☁️ Virtual</span><span class="badge b-s1">Switch 1 &amp; 2</span></div>
+        <div class="meta">Virtual Game Card • Backwards compatible</div>
+      </div>
+      <div class="card">
+        <div class="card-title">YouTube</div>
+        <div class="badges"><span class="badge b-virt">☁️ Virtual</span><span class="badge b-s1">Switch 1 &amp; 2</span></div>
+        <div class="meta">Virtual App • Backwards compatible • Non-game media app</div>
+      </div>
+      <div class="card">
+        <div class="card-title">Super Mario Odyssey</div>
+        <div class="badges"><span class="badge b-virt">☁️ Virtual</span><span class="badge b-s1">Switch 1 &amp; 2</span></div>
+        <div class="meta">Virtual Game Card • Backwards compatible + Switch 2 update</div>
+      </div>
+      <div class="card">
+        <div class="card-title">1-2-Switch</div>
+        <div class="badges"><span class="badge b-virt">☁️ Virtual</span><span class="badge b-s1">Switch 1 &amp; 2</span></div>
+        <div class="meta">Virtual Game Card • Backwards compatible</div>
+      </div>
+      <div class="card">
+        <div class="card-title">Human: Fall Flat</div>
+        <div class="badges"><span class="badge b-virt">☁️ Virtual</span><span class="badge b-s1">Switch 1 &amp; 2</span></div>
+        <div class="meta">Virtual Game Card • Backwards compatible • Switch 1 version (no GameShare)</div>
+      </div>
+      <div class="card">
+        <div class="card-title">ChromaGun</div>
+        <div class="badges"><span class="badge b-virt">☁️ Virtual</span><span class="badge b-s1">Switch 1 &amp; 2</span></div>
+        <div class="meta">Virtual Game Card • Backwards compatible</div>
+      </div>
+      <div class="card">
+        <div class="card-title">InnerSpace</div>
+        <div class="badges"><span class="badge b-virt">☁️ Virtual</span><span class="badge b-s1">Switch 1 &amp; 2</span></div>
+        <div class="meta">Virtual Game Card • Backwards compatible</div>
+      </div>
+      <div class="card">
+        <div class="card-title">Farming Simulator (verify edition)</div>
+        <div class="badges"><span class="badge b-virt">☁️ Virtual</span><span class="badge b-s1">Switch 1 &amp; 2</span></div>
+        <div class="meta">Virtual Game Card • Backwards compatible • Verify 22 / Kids / 23</div>
+      </div>
+      <div class="card">
+        <div class="card-title">DOOM Eternal</div>
+        <div class="badges"><span class="badge b-virt">☁️ Virtual</span><span class="badge b-s1">Switch 1 &amp; 2</span></div>
+        <div class="meta">Virtual Game Card • Backwards compatible</div>
+      </div>
+      <div class="card">
+        <div class="card-title">Arcade Archives VS. SUPER MARIO BROS.</div>
+        <div class="badges"><span class="badge b-virt">☁️ Virtual</span><span class="badge b-s1">Switch 1 &amp; 2</span></div>
+        <div class="meta">Virtual Game Card • Backwards compatible</div>
+      </div>
+      <div class="card">
+        <div class="card-title">Rocket League</div>
+        <div class="badges"><span class="badge b-virt">☁️ Virtual</span><span class="badge b-s1">Switch 1 &amp; 2</span></div>
+        <div class="meta">Virtual Game Card • Backwards compatible</div>
+      </div>
+    </div>
+  </details>
+</div>
+
+<script>
+document.documentElement.classList.add('js-enabled');
+
+const GAMES = [{"title": "The LEGO Movie 2 Videogame", "source": "Physical", "format": "Switch 1 Cart (LA-H-AREHA-EUR)", "s1": true, "s2": true, "s2_note": "Backwards compatible", "gs": "No", "notes": ""}, {"title": "Just Dance 2022", "source": "Physical", "format": "Switch 1 Cart (LA-H-A389A-EUR)", "s1": true, "s2": true, "s2_note": "Backwards compatible", "gs": "No", "notes": ""}, {"title": "Ultra Street Fighter II: The Final Challengers", "source": "Physical", "format": "Switch 1 Cart (LA-H-BABBD-EUR)", "s1": true, "s2": true, "s2_note": "Backwards compatible", "gs": "No", "notes": ""}, {"title": "Mario Kart 8 Deluxe", "source": "Physical", "format": "Switch 1 Cart (LA-H-AABPA-EUR)", "s1": true, "s2": true, "s2_note": "Backwards compatible + Switch 2 update", "gs": "No", "notes": ""}, {"title": "Minecraft (Copy 1)", "source": "Physical", "format": "Switch 1 Case", "s1": true, "s2": true, "s2_note": "Backwards compatible", "gs": "No", "notes": "Includes Super Mario Mash-Up"}, {"title": "Minecraft (Copy 2)", "source": "Physical", "format": "Switch 1 Case", "s1": true, "s2": true, "s2_note": "Backwards compatible", "gs": "No", "notes": "Includes Super Mario Mash-Up"}, {"title": "Star Fox (Switch 2)", "source": "Physical", "format": "Switch 2 Case", "s1": false, "s2": true, "s2_note": "Native Switch 2", "gs": "Local & Online", "notes": ""}, {"title": "Donkey Kong Bananza", "source": "Physical", "format": "Switch 2 Case", "s1": false, "s2": true, "s2_note": "Native Switch 2", "gs": "Local & Online", "notes": ""}, {"title": "Pokémon Pokopia", "source": "Physical", "format": "Switch 2 Game-Key Card", "s1": false, "s2": true, "s2_note": "Native Switch 2", "gs": "Local", "notes": "Full game download required"}, {"title": "Pikmin 3 Deluxe", "source": "Physical", "format": "Switch 1 Case", "s1": true, "s2": true, "s2_note": "Backwards compatible + Switch 2 update", "gs": "Local", "notes": ""}, {"title": "New Super Mario Bros. U Deluxe", "source": "Physical", "format": "Switch 1 Case", "s1": true, "s2": true, "s2_note": "Backwards compatible", "gs": "No", "notes": ""}, {"title": "Mario vs. Donkey Kong", "source": "Physical", "format": "Switch 1 Case", "s1": true, "s2": true, "s2_note": "Backwards compatible", "gs": "No", "notes": ""}, {"title": "Human: Fall Flat", "source": "Physical", "format": "Switch 1 Case", "s1": true, "s2": true, "s2_note": "Backwards compatible", "gs": "No", "notes": "Switch 1 version (no GameShare)"}, {"title": "Splatoon 3", "source": "Physical", "format": "Switch 1 Case", "s1": true, "s2": true, "s2_note": "Backwards compatible", "gs": "No", "notes": ""}, {"title": "Super Mario 3D All-Stars", "source": "Physical", "format": "Switch 1 Case", "s1": true, "s2": true, "s2_note": "Backwards compatible", "gs": "No", "notes": ""}, {"title": "Super Mario Maker 2", "source": "Physical", "format": "Switch 1 Case", "s1": true, "s2": true, "s2_note": "Backwards compatible", "gs": "No", "notes": ""}, {"title": "Sonic X Shadow Generations", "source": "Physical", "format": "Switch 1 Case", "s1": true, "s2": true, "s2_note": "Backwards compatible", "gs": "No", "notes": "Day One Edition"}, {"title": "Splatoon 2", "source": "Physical", "format": "Switch 1 Case", "s1": true, "s2": true, "s2_note": "Backwards compatible", "gs": "No", "notes": ""}, {"title": "Dog Man: Mission Impawsible", "source": "Physical", "format": "Switch 1 Case", "s1": true, "s2": true, "s2_note": "Backwards compatible", "gs": "No", "notes": ""}, {"title": "Among Us: Crewmate Edition", "source": "Physical", "format": "Switch 1 Case", "s1": true, "s2": true, "s2_note": "Backwards compatible", "gs": "No", "notes": ""}, {"title": "LEGO Jurassic World", "source": "Physical", "format": "Switch 1 Case", "s1": true, "s2": true, "s2_note": "Backwards compatible", "gs": "No", "notes": ""}, {"title": "LEGO Harry Potter Collection", "source": "Physical", "format": "Switch 1 Case", "s1": true, "s2": true, "s2_note": "Backwards compatible", "gs": "No", "notes": ""}, {"title": "LEGO Marvel Super Heroes 2", "source": "Physical", "format": "Switch 1 Case", "s1": true, "s2": true, "s2_note": "Backwards compatible", "gs": "No", "notes": ""}, {"title": "The Legend of Zelda: Breath of the Wild", "source": "Physical", "format": "Switch 1 Case", "s1": true, "s2": true, "s2_note": "Backwards compatible", "gs": "No", "notes": ""}, {"title": "Wobbly Life", "source": "Physical", "format": "Switch 1 Case", "s1": true, "s2": true, "s2_note": "Backwards compatible", "gs": "No", "notes": "Switch 1 version (no GameShare)"}, {"title": "Paper Mario: The Origami King", "source": "Physical", "format": "Switch 1 Case", "s1": true, "s2": true, "s2_note": "Backwards compatible", "gs": "No", "notes": ""}, {"title": "LEGO® MARVEL Super Heroes", "source": "Virtual", "format": "Virtual Game Card", "s1": true, "s2": true, "s2_note": "Backwards compatible", "gs": "No", "notes": "Verify cover art"}, {"title": "Pixel Warrior", "source": "Virtual", "format": "Virtual Game Card", "s1": true, "s2": true, "s2_note": "Backwards compatible", "gs": "No", "notes": ""}, {"title": "Pokémon Pokopia", "source": "Virtual", "format": "Virtual Game Card", "s1": false, "s2": true, "s2_note": "Native Switch 2", "gs": "Local", "notes": "Duplicate listing in Virtual Cards"}, {"title": "Yoshi's Crafted World", "source": "Virtual", "format": "Virtual Game Card", "s1": true, "s2": true, "s2_note": "Backwards compatible", "gs": "No", "notes": ""}, {"title": "Pokémon UNITE", "source": "Virtual", "format": "Virtual Game Card", "s1": true, "s2": true, "s2_note": "Backwards compatible", "gs": "No", "notes": ""}, {"title": "Kirby Air Riders", "source": "Virtual", "format": "Virtual Game Card", "s1": true, "s2": true, "s2_note": "Backwards compatible", "gs": "No", "notes": ""}, {"title": "Super Mario Galaxy + Super Mario Galaxy 2", "source": "Virtual", "format": "Virtual Game Card", "s1": true, "s2": true, "s2_note": "Backwards compatible", "gs": "No", "notes": ""}, {"title": "Super Mario 3D World + Bowser's Fury", "source": "Virtual", "format": "Virtual Game Card", "s1": true, "s2": true, "s2_note": "Backwards compatible", "gs": "No", "notes": ""}, {"title": "Kirby's Return to Dream Land Deluxe", "source": "Virtual", "format": "Virtual Game Card", "s1": true, "s2": true, "s2_note": "Backwards compatible", "gs": "No", "notes": ""}, {"title": "Luigi's Mansion 2 HD", "source": "Virtual", "format": "Virtual Game Card", "s1": true, "s2": true, "s2_note": "Backwards compatible", "gs": "No", "notes": ""}, {"title": "Worms Armageddon: Anniversary Edition", "source": "Virtual", "format": "Virtual Game Card", "s1": true, "s2": true, "s2_note": "Backwards compatible", "gs": "No", "notes": ""}, {"title": "FAST Fusion", "source": "Virtual", "format": "Virtual Game Card", "s1": false, "s2": true, "s2_note": "Native Switch 2", "gs": "No", "notes": ""}, {"title": "Mario Kart World (or Mario Kart 8 Deluxe)", "source": "Virtual", "format": "Virtual Game Card", "s1": true, "s2": true, "s2_note": "Verify edition", "gs": "No", "notes": "Verify exact Mario Kart title"}, {"title": "LEGO Star Wars: The Skywalker Saga", "source": "Virtual", "format": "Virtual Game Card", "s1": true, "s2": true, "s2_note": "Backwards compatible", "gs": "No", "notes": ""}, {"title": "Animal Crossing: New Horizons", "source": "Virtual", "format": "Virtual Game Card", "s1": true, "s2": true, "s2_note": "Backwards compatible + Switch 2 update", "gs": "No", "notes": ""}, {"title": "Mario & Luigi: Brothership", "source": "Virtual", "format": "Virtual Game Card", "s1": true, "s2": true, "s2_note": "Backwards compatible", "gs": "No", "notes": ""}, {"title": "Goat Simulator 3", "source": "Virtual", "format": "Virtual Game Card", "s1": true, "s2": true, "s2_note": "Backwards compatible", "gs": "No", "notes": ""}, {"title": "Minecraft", "source": "Virtual", "format": "Virtual Game Card", "s1": true, "s2": true, "s2_note": "Backwards compatible", "gs": "No", "notes": ""}, {"title": "Princess Peach: Showtime!", "source": "Virtual", "format": "Virtual Game Card", "s1": true, "s2": true, "s2_note": "Backwards compatible", "gs": "No", "notes": ""}, {"title": "Super Mario RPG", "source": "Virtual", "format": "Virtual Game Card", "s1": true, "s2": true, "s2_note": "Backwards compatible", "gs": "No", "notes": ""}, {"title": "Super Mario Bros. Wonder", "source": "Virtual", "format": "Virtual Game Card", "s1": true, "s2": true, "s2_note": "Backwards compatible + Switch 2 update", "gs": "Local", "notes": ""}, {"title": "Nickelodeon Kart Racers 3: Slime Speedway", "source": "Virtual", "format": "Virtual Game Card", "s1": true, "s2": true, "s2_note": "Backwards compatible", "gs": "No", "notes": ""}, {"title": "Mario + Rabbids Kingdom Battle", "source": "Virtual", "format": "Virtual Game Card", "s1": true, "s2": true, "s2_note": "Backwards compatible", "gs": "No", "notes": ""}, {"title": "Ghosty", "source": "Virtual", "format": "Virtual Game Card", "s1": true, "s2": true, "s2_note": "Backwards compatible", "gs": "No", "notes": ""}, {"title": "Mario & Sonic at the Olympic Games Tokyo 2020", "source": "Virtual", "format": "Virtual Game Card", "s1": true, "s2": true, "s2_note": "Backwards compatible", "gs": "No", "notes": ""}, {"title": "Hoa", "source": "Virtual", "format": "Virtual Game Card", "s1": true, "s2": true, "s2_note": "Backwards compatible", "gs": "No", "notes": ""}, {"title": "Pan-Pan", "source": "Virtual", "format": "Virtual Game Card", "s1": true, "s2": true, "s2_note": "Backwards compatible", "gs": "No", "notes": ""}, {"title": "Stardew Valley", "source": "Virtual", "format": "Virtual Game Card", "s1": true, "s2": true, "s2_note": "Backwards compatible + Switch 2 update", "gs": "No", "notes": ""}, {"title": "Pikuniku", "source": "Virtual", "format": "Virtual Game Card", "s1": true, "s2": true, "s2_note": "Backwards compatible", "gs": "No", "notes": ""}, {"title": "Burnout Paradise Remastered", "source": "Virtual", "format": "Virtual Game Card", "s1": true, "s2": true, "s2_note": "Backwards compatible", "gs": "No", "notes": ""}, {"title": "Super Smash Bros. Ultimate", "source": "Virtual", "format": "Virtual Game Card", "s1": true, "s2": true, "s2_note": "Backwards compatible", "gs": "No", "notes": ""}, {"title": "Sonic Mania", "source": "Virtual", "format": "Virtual Game Card", "s1": true, "s2": true, "s2_note": "Backwards compatible", "gs": "No", "notes": ""}, {"title": "PAC-MAN 99", "source": "Virtual", "format": "Virtual Game Card", "s1": true, "s2": true, "s2_note": "Backwards compatible", "gs": "No", "notes": ""}, {"title": "Worms W.M.D", "source": "Virtual", "format": "Virtual Game Card", "s1": true, "s2": true, "s2_note": "Backwards compatible", "gs": "No", "notes": ""}, {"title": "Tony Hawk's Pro Skater 1 + 2", "source": "Virtual", "format": "Virtual Game Card", "s1": true, "s2": true, "s2_note": "Backwards compatible", "gs": "No", "notes": ""}, {"title": "Townscaper", "source": "Virtual", "format": "Virtual Game Card", "s1": true, "s2": true, "s2_note": "Backwards compatible", "gs": "No", "notes": ""}, {"title": "KORG Gadget for Nintendo Switch", "source": "Virtual", "format": "Virtual Game Card", "s1": true, "s2": true, "s2_note": "Backwards compatible", "gs": "No", "notes": ""}, {"title": "Untitled Goose Game", "source": "Virtual", "format": "Virtual Game Card", "s1": true, "s2": true, "s2_note": "Backwards compatible", "gs": "No", "notes": ""}, {"title": "Tetris 99", "source": "Virtual", "format": "Virtual Game Card", "s1": true, "s2": true, "s2_note": "Backwards compatible", "gs": "No", "notes": ""}, {"title": "Morphies Law: Remorphed", "source": "Virtual", "format": "Virtual Game Card", "s1": true, "s2": true, "s2_note": "Backwards compatible", "gs": "No", "notes": ""}, {"title": "DOOM 64", "source": "Virtual", "format": "Virtual Game Card", "s1": true, "s2": true, "s2_note": "Backwards compatible", "gs": "No", "notes": ""}, {"title": "DOOM (1993)", "source": "Virtual", "format": "Virtual Game Card", "s1": true, "s2": true, "s2_note": "Backwards compatible", "gs": "No", "notes": ""}, {"title": "Safety First!", "source": "Virtual", "format": "Virtual Game Card", "s1": true, "s2": true, "s2_note": "Backwards compatible", "gs": "No", "notes": ""}, {"title": "Splatoon 2", "source": "Virtual", "format": "Virtual Game Card", "s1": true, "s2": true, "s2_note": "Backwards compatible", "gs": "No", "notes": ""}, {"title": "YouTube", "source": "Virtual", "format": "Virtual App", "s1": true, "s2": true, "s2_note": "Backwards compatible", "gs": "No", "notes": "Non-game media app"}, {"title": "Super Mario Odyssey", "source": "Virtual", "format": "Virtual Game Card", "s1": true, "s2": true, "s2_note": "Backwards compatible + Switch 2 update", "gs": "No", "notes": ""}, {"title": "1-2-Switch", "source": "Virtual", "format": "Virtual Game Card", "s1": true, "s2": true, "s2_note": "Backwards compatible", "gs": "No", "notes": ""}, {"title": "Human: Fall Flat", "source": "Virtual", "format": "Virtual Game Card", "s1": true, "s2": true, "s2_note": "Backwards compatible", "gs": "No", "notes": "Switch 1 version (no GameShare)"}, {"title": "ChromaGun", "source": "Virtual", "format": "Virtual Game Card", "s1": true, "s2": true, "s2_note": "Backwards compatible", "gs": "No", "notes": ""}, {"title": "InnerSpace", "source": "Virtual", "format": "Virtual Game Card", "s1": true, "s2": true, "s2_note": "Backwards compatible", "gs": "No", "notes": ""}, {"title": "Farming Simulator (verify edition)", "source": "Virtual", "format": "Virtual Game Card", "s1": true, "s2": true, "s2_note": "Backwards compatible", "gs": "No", "notes": "Verify 22 / Kids / 23"}, {"title": "DOOM Eternal", "source": "Virtual", "format": "Virtual Game Card", "s1": true, "s2": true, "s2_note": "Backwards compatible", "gs": "No", "notes": ""}, {"title": "Arcade Archives VS. SUPER MARIO BROS.", "source": "Virtual", "format": "Virtual Game Card", "s1": true, "s2": true, "s2_note": "Backwards compatible", "gs": "No", "notes": ""}, {"title": "Rocket League", "source": "Virtual", "format": "Virtual Game Card", "s1": true, "s2": true, "s2_note": "Backwards compatible", "gs": "No", "notes": ""}];
+
+let currentFilter = 'all';
+let searchQuery = '';
+
+const listEl = document.getElementById('list');
+const counterEl = document.getElementById('counter');
+const searchEl = document.getElementById('search');
+const filterBtns = document.querySelectorAll('.filter-btn');
+
+function render() {
+  const q = searchQuery.trim().toLowerCase();
+  const filtered = GAMES.filter(g => {
+    if (currentFilter === 'gs' && g.gs === 'No') return false;
+    if (currentFilter === 's2only' && g.s1) return false;
+    if (currentFilter === 'physical' && g.source !== 'Physical') return false;
+    if (currentFilter === 'virtual' && g.source !== 'Virtual') return false;
+    if (q) {
+      const hay = (g.title + ' ' + g.format + ' ' + g.s2_note + ' ' + g.notes).toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+
+  counterEl.textContent = filtered.length;
+
+  if (filtered.length === 0) {
+    listEl.innerHTML = '<div class="empty">No matching games found.</div>';
+    return;
+  }
+
+  listEl.innerHTML = filtered.map(g => {
+    const srcBadge = g.source === 'Physical'
+      ? `<span class="badge b-phys">💳 Physical</span>`
+      : `<span class="badge b-virt">☁️ Virtual</span>`;
+    const consoleBadge = g.s1
+      ? `<span class="badge b-s1">Switch 1 &amp; 2</span>`
+      : `<span class="badge b-s2">Switch 2 Only</span>`;
+    const gsBadge = g.gs !== 'No'
+      ? `<span class="badge b-gs">🤝 GameShare: ${g.gs}</span>`
+      : '';
+    const details = [g.format, g.s2_note, g.notes].filter(Boolean).join(' • ');
+
+    return `
+      <div class="card">
+        <div class="card-title">${g.title}</div>
+        <div class="badges">${srcBadge}${consoleBadge}${gsBadge}</div>
+        <div class="meta">${details}</div>
+      </div>
+    `;
+  }).join('');
+}
+
+filterBtns.forEach(btn => {
+  btn.addEventListener('click', () => {
+    filterBtns.forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    currentFilter = btn.dataset.filter;
+    render();
+  });
+});
+
+searchEl.addEventListener('input', e => {
+  searchQuery = e.target.value;
+  render();
+});
+
+render();
+</script>
+</body>
+</html>
